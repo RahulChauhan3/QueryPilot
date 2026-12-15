@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -22,6 +23,18 @@ app = FastAPI(
     title="QueryPilot API",
     description="A simple SQL analytics dashboard for a sample sales database.",
     version="1.0.0",
+)
+
+# Allow the separately hosted Vercel frontend to call this API.
+# The regex also permits Vercel-generated preview deployments.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://querypilot-static.vercel.app",
+    ],
+    allow_origin_regex=r"https://[a-zA-Z0-9-]+(?:-[a-zA-Z0-9-]+)*\.vercel\.app",
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
 )
 
 MAX_ROWS = 500
