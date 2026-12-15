@@ -1,3 +1,7 @@
+// API hosted separately on Render. Update this value if your backend URL changes.
+const API_BASE_URL = "https://querypilot-uuoi.onrender.com";
+const apiUrl = (path) => `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+
 const $ = (id) => document.getElementById(id);
 const money = (n) => new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(n||0));
 const fmt = (n) => new Intl.NumberFormat("en-IN").format(Number(n||0));
@@ -49,7 +53,7 @@ document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("clic
 $("clear-query").addEventListener("click", () => { setEditor(""); $("sql-editor").focus(); });
 
 async function api(url, options={}) {
-  const response = await fetch(url, {headers:{"Content-Type":"application/json",...(options.headers||{})},...options});
+  const response = await fetch(apiUrl(url), {headers:{"Content-Type":"application/json",...(options.headers||{})},...options});
   const data = await response.json().catch(()=>({detail:"Unexpected server response"}));
   if (!response.ok) throw new Error(data.detail || "Request failed");
   return data;
@@ -110,7 +114,7 @@ $("export-csv").addEventListener("click", async () => {
   if(!lastSql)return;
   const btn=$("export-csv");btn.disabled=true;
   try{
-    const response=await fetch("/api/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sql:lastSql})});
+    const response=await fetch(apiUrl("/api/export"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sql:lastSql})});
     if(!response.ok){const e=await response.json();throw new Error(e.detail||"Export failed");}
     const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="querypilot-results.csv";a.click();URL.revokeObjectURL(url);toast("CSV exported.");
