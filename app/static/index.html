@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="QueryPilot SQL analytics dashboard">
+  <title>QueryPilot — SQL Analytics</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">Q</div><div><strong>QueryPilot</strong><span>SQL ANALYTICS</span></div></div>
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span>▦</span> Overview</button>
+      <button class="nav-item" data-view="query"><span>⌘</span> SQL Workspace</button>
+      <button class="nav-item" data-view="schema"><span>▤</span> Data Explorer</button>
+      <div class="sidebar-bottom">
+        <div class="db-status"><span class="status-dot"></span><div><b>Demo database</b><small>SQLite · Connected</small></div></div>
+        <div class="user-chip"><div class="avatar">QP</div><div><b>Demo Workspace</b><small>Sample sales data</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">ANALYTICS / <span id="crumb">OVERVIEW</span></div><h1 id="page-title">Overview</h1></div>
+        <div class="top-actions"><span class="live-pill"><i></i> System operational</span><button class="primary-btn" id="open-query">＋ New query</button></div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="welcome-row"><div><h2>Your sales at a glance</h2><p>Explore the sample commerce dataset and discover useful insights.</p></div><span class="period-label">LAST 12 MONTHS</span></div>
+        <div class="metrics">
+          <article class="metric-card"><div class="metric-top"><span>Total revenue</span><span class="metric-icon purple">₹</span></div><strong id="metric-revenue">—</strong><small class="muted">Excluding cancelled orders</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Completed orders</span><span class="metric-icon blue">▤</span></div><strong id="metric-orders">—</strong><small class="muted">Non-cancelled orders</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Customers</span><span class="metric-icon green">♙</span></div><strong id="metric-customers">—</strong><small class="muted">Unique purchasing customers</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Average order value</span><span class="metric-icon orange">↗</span></div><strong id="metric-average">—</strong><small class="muted">Average per order</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Revenue trend</h3><p>Monthly sales performance</p></div><span class="legend"><i></i> Revenue</span></div><div id="revenue-chart" class="chart-area"><div class="loading">Loading chart…</div></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Revenue by category</h3><p>Sales contribution</p></div></div><div id="category-chart" class="category-list"></div></article>
+        </div>
+        <article class="panel quick-panel"><div class="panel-heading"><div><h3>Explore your data</h3><p>Jump into a query or inspect the underlying tables.</p></div></div><div class="quick-actions"><button class="quick-card" data-go="query"><span class="quick-icon">⌘</span><b>SQL Workspace</b><small>Write and execute read-only SQL queries</small><em>Open workspace →</em></button><button class="quick-card" data-go="schema"><span class="quick-icon teal">▤</span><b>Data Explorer</b><small>Browse tables, columns and sample records</small><em>Explore tables →</em></button></div></article>
+      </section>
+
+      <section class="view" id="view-query">
+        <div class="workspace-grid">
+          <div class="panel editor-panel">
+            <div class="panel-heading"><div><h3>SQL Workspace</h3><p>Write a query against the sample sales database.</p></div><span class="readonly-pill">READ ONLY</span></div>
+            <div class="sample-row"><label for="sample-select">TRY A SAMPLE</label><select id="sample-select"><option value="">Choose an example…</option><option value="top-orders">Top 10 orders</option><option value="monthly">Monthly revenue</option><option value="top-customers">Top customers</option><option value="categories">Revenue by category</option><option value="recent">Recent orders</option></select></div>
+            <div class="editor-wrap"><div class="editor-gutter" id="line-numbers">1</div><textarea id="sql-editor" spellcheck="false" autocapitalize="off" autocomplete="off">SELECT
+    p.category,
+    ROUND(SUM(o.amount), 2) AS revenue
+FROM orders o
+JOIN products p ON p.id = o.product_id
+WHERE o.status != 'Cancelled'
+GROUP BY p.category
+ORDER BY revenue DESC;</textarea></div>
+            <div class="editor-footer"><span>SQLite · SQL</span><span id="char-count">0 characters</span></div>
+            <div class="run-row"><button class="primary-btn" id="run-query">▶ Run query</button><button class="secondary-btn" id="clear-query">Clear</button><span class="run-hint">SELECT queries only · 3 second limit · 500 row cap</span></div>
+          </div>
+          <aside class="panel tips-panel"><h3>Query examples</h3><p>Click an example to load it into the editor.</p><button class="example-link" data-sample="top-orders"><b>Top orders</b><small>Find the 10 largest orders</small></button><button class="example-link" data-sample="monthly"><b>Monthly revenue</b><small>Compare revenue month by month</small></button><button class="example-link" data-sample="top-customers"><b>Top customers</b><small>Rank customers by spending</small></button><button class="example-link" data-sample="categories"><b>Category performance</b><small>Compare product categories</small></button><button class="example-link" data-sample="recent"><b>Recent orders</b><small>Inspect the latest orders</small></button><div class="safety-note"><span>ⓘ</span><div><b>Safe query mode</b><small>Only read-only queries are accepted. Data cannot be changed from this workspace.</small></div></div></aside>
+        </div>
+        <article class="panel results-panel"><div class="panel-heading results-heading"><div><h3>Query results</h3><p id="result-subtitle">Run a query to see its results here.</p></div><div class="result-actions"><button class="secondary-btn small" id="export-csv" disabled>↓ Export CSV</button></div></div><div id="results-area" class="results-area"><div class="empty-state"><div class="empty-icon">▤</div><b>No results yet</b><span>Your query results will appear here.</span></div></div></article>
+        <article class="panel history-panel"><div class="panel-heading"><div><h3>Recent queries</h3><p>Stored in this browser only.</p></div><button class="text-btn" id="clear-history">Clear history</button></div><div id="history-list" class="history-list"><div class="muted">No queries executed yet.</div></div></article>
+      </section>
+
+      <section class="view" id="view-schema">
+        <div class="welcome-row"><div><h2>Database tables</h2><p>Explore the structure of the sample sales database.</p></div><span class="period-label">3 TABLES</span></div>
+        <div id="schema-grid" class="schema-grid"><div class="loading">Loading database schema…</div></div>
+        <article class="panel preview-panel"><div class="panel-heading"><div><h3 id="preview-title">Table preview</h3><p id="preview-subtitle">Select a table above to inspect sample records.</p></div></div><div id="preview-area" class="results-area"><div class="empty-state"><div class="empty-icon">▤</div><b>No table selected</b><span>Choose a table to preview its records.</span></div></div></article>
+      </section>
+      <footer>QueryPilot <span>·</span> Built with FastAPI, SQLite and JavaScript <span>·</span> Educational demo</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
